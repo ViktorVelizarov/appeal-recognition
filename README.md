@@ -1,6 +1,6 @@
 # AppealFinder
 
-A web application that uses YOLO object detection to identify clothing items in photos, then finds similar items you can shop for. Images are stored in AWS S3 and detection history is kept in MongoDB.
+A web application that uses YOLO object detection to identify clothing items in photos, then finds similar items you can shop for. Images are stored in AWS S3, and detection history is kept in MongoDB.
 
 <img width="1912" height="905" alt="image" src="https://github.com/user-attachments/assets/cae2414e-4903-4b35-be76-da700f12713e" />
 
@@ -91,33 +91,6 @@ npm start
 ```
 The frontend talks to `http://localhost:5000` by default; set `REACT_APP_API_URL` to point it at a different backend.
 
-## Deployment
-
-1. Build the backend into a runnable jar:
-```bash
-cd backend
-./mvnw -DskipTests package
-java -jar target/backend-0.0.1-SNAPSHOT.jar
-```
-Or build the container image from the repo root — the `Dockerfile` bundles the jar with Python, CPU-only PyTorch, Ultralytics, and the model files, and listens on port 8080:
-```bash
-docker build -t appealfinder-backend .
-docker run -p 8080:8080 --env-file backend/.env appealfinder-backend
-```
-(The image sets `PYTHON_DIR`, `PYTHON_EXECUTABLE`, and `PORT` itself, so override those in `.env` only if needed.)
-
-2. Build the frontend (set `REACT_APP_API_URL` to your deployed backend URL first):
-```bash
-cd frontend
-npm run build
-```
-
-3. Deploy:
-- Backend: any host that runs a Java 21 process or a Docker container (detection shells out to Python, so the host needs Python + the YOLO dependencies — the Docker image already includes them)
-- Frontend: any static host (Vercel, Netlify, S3 + CloudFront, etc.) — remember to set the backend's `CORS_ALLOWED_ORIGIN` to the frontend's URL
-- Database: MongoDB Atlas
-- Storage: AWS S3
-
 ## Environment Variables
 
 **Backend** — see `backend/.env` above for the full list. `JWT_SECRET`, the `AWS_*` variables, `PYTHON_DIR`, and `PYTHON_EXECUTABLE` are required; `MONGODB_URI`, `PORT`, `CORS_ALLOWED_ORIGIN`, and `AWS_REGION` have defaults; the Google and SerpAPI keys are optional. `PYTHON_DIR`/`PYTHON_EXECUTABLE` tell the backend where to find the detection script and which Python interpreter to run it with.
@@ -152,14 +125,6 @@ appeal-recognition/
 ├── Dockerfile             # backend + Python/YOLO container image
 └── README.md
 ```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
 
 ## License
 
