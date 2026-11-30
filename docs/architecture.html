@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  Source for docs/architecture-light.png and docs/architecture-dark.png (C4 container diagram).
+  Open this file in a browser to view it; append #dark for the dark variant.
+  To re-export at 2x, run headless Edge/Chrome with:
+    --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1070,958
+    --virtual-time-budget=8000 --screenshot=<out.png> <file-url>[#dark]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppealFinder: container diagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f1ee;
+    --ink: #0a0a0a;
+    --mute: #4a4945;
+    --card: #fbfaf7;
+    --line: #0a0a0a;
+    --boundary: #4a4945;
+    --acc: #b32800;
+    --person-bg: #0a0a0a;
+    --person-ink: #f2f1ee;
+    --person-mute: #c9c8c3;
+    --ext-bg: #dfded8;
+    --ext-line: #8c8b88;
+    --ext-ink: #1c1c1a;
+    --ext-mute: #4a4945;
+    --display: 'Archivo', sans-serif;
+    --mono: 'Space Mono', ui-monospace, monospace;
+  }
+  :root.dark {
+    --bg: #0a0a0a;
+    --ink: #f2f1ee;
+    --mute: #8c8b88;
+    --card: #151515;
+    --line: #d9d8d3;
+    --boundary: #8c8b88;
+    --acc: #ff4a1c;
+    --person-bg: #f2f1ee;
+    --person-ink: #0a0a0a;
+    --person-mute: #4a4945;
+    --ext-bg: #1f1f1c;
+    --ext-line: #4a4945;
+    --ext-ink: #d9d8d3;
+    --ext-mute: #8c8b88;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); }
+  body { font-family: var(--display); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  .canvas { position: relative; width: 1070px; height: 958px; background: var(--bg); overflow: hidden; }
+  .canvas > svg { position: absolute; inset: 0; }
+
+  /* title + key */
+  .title { position: absolute; left: 32px; top: 30px; }
+  .title h1 { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; }
+  .title p { margin-top: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+
+  .key { position: absolute; left: 848px; top: 30px; width: 190px; display: grid; gap: 9px; }
+  .key h2 { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-bottom: 3px; }
+  .key div { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .key svg { flex: none; }
+
+  /* cards */
+  .card { position: absolute; padding: 15px 18px; }
+  .card h3 { font-size: 18px; line-height: 24px; font-weight: 800; font-stretch: 110%; letter-spacing: -.005em; }
+  .card .tech { margin-top: 2px; font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--mute); }
+  .card p { margin-top: 8px; font-size: 14px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+
+  .container { background: var(--card); border: 1.5px solid var(--ink); }
+  .db { padding-top: 34px; } /* sits inside an SVG cylinder */
+  .person { background: var(--person-bg); color: var(--person-ink); }
+  .person p { color: var(--person-ink); }
+  .person .tech { color: var(--person-mute); }
+  .person .glyph { position: absolute; right: 16px; top: 16px; }
+  .ext { background: var(--ext-bg); border: 1.5px solid var(--ext-line); }
+  .ext h3 { color: var(--ext-ink); }
+  .ext p { color: var(--ext-ink); }
+  .ext .tech { color: var(--ext-mute); }
+
+  /* system boundary label */
+  .boundary-label { position: absolute; left: 48px; top: 290px; }
+  .boundary-label strong { display: block; font-size: 16px; line-height: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; color: var(--acc); }
+  .boundary-label span { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+
+  /* relationship labels */
+  .rel { position: absolute; white-space: nowrap; }
+  .rel b { display: block; font-size: 13.5px; line-height: 17px; font-weight: 600; }
+  .rel span { display: block; font-family: var(--mono); font-size: 12px; line-height: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+
+  /* svg strokes */
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.4; }
+  .arrow { fill: var(--line); }
+  .cyl { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+  .cyl-rim { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  .boundary { fill: none; stroke: var(--boundary); stroke-width: 1.25; stroke-dasharray: 7 6; }
+</style>
+<script>
+  if (location.hash === '#dark') document.documentElement.classList.add('dark');
+</script>
+</head>
+<body>
+<div class="canvas">
+
+  <svg width="1070" height="958" viewBox="0 0 1070 958" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+        <path class="arrow" d="M0 0 L10 5 L0 10 Z"/>
+      </marker>
+    </defs>
+
+    <!-- system boundary -->
+    <rect class="boundary" x="32" y="276" width="736" height="650"/>
+
+    <!-- data stores (cylinders) -->
+    <path class="cyl" d="M60 778 A100 12 0 0 1 260 778 V886 A100 12 0 0 1 60 886 Z"/>
+    <path class="cyl-rim" d="M60 778 A100 12 0 0 0 260 778"/>
+    <path class="cyl" d="M300 778 A100 12 0 0 1 500 778 V886 A100 12 0 0 1 300 886 Z"/>
+    <path class="cyl-rim" d="M300 778 A100 12 0 0 0 500 778"/>
+
+    <!-- relationships -->
+    <path class="edge" marker-end="url(#arrow)" d="M400 220 V300"/>            <!-- user -> web app -->
+    <path class="edge" marker-end="url(#arrow)" d="M400 416 V506"/>            <!-- web app -> api -->
+    <path class="edge" marker-end="url(#arrow)" d="M250 358 H120 V766"/>       <!-- web app -> s3 -->
+    <path class="edge" marker-end="url(#arrow)" d="M220 666 V767"/>            <!-- api -> s3 -->
+    <path class="edge" marker-end="url(#arrow)" d="M400 666 V767"/>            <!-- api -> db -->
+    <path class="edge" marker-end="url(#arrow)" d="M580 666 V766"/>            <!-- api -> detection -->
+    <path class="edge" marker-end="url(#arrow)" d="M620 546 H848"/>            <!-- api -> serpapi -->
+    <path class="edge" marker-end="url(#arrow)" d="M620 626 H943 V766"/>       <!-- api -> google -->
+  </svg>
+
+  <header class="title">
+    <h1>Container diagram</h1>
+    <p>C4 model · Level 2</p>
+  </header>
+
+  <section class="key">
+    <h2>Key</h2>
+    <div><svg width="26" height="16"><rect width="26" height="16" style="fill:var(--person-bg)"/></svg>Person</div>
+    <div><svg width="26" height="16"><rect x=".75" y=".75" width="24.5" height="14.5" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5"/></svg>Container</div>
+    <div><svg width="26" height="18"><path d="M1 4.5 A12 3.5 0 0 1 25 4.5 V13.5 A12 3.5 0 0 1 1 13.5 Z M1 4.5 A12 3.5 0 0 0 25 4.5" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5"/></svg>Data store</div>
+    <div><svg width="26" height="16"><rect x=".75" y=".75" width="24.5" height="14.5" style="fill:var(--ext-bg);stroke:var(--ext-line);stroke-width:1.5"/></svg>External system</div>
+    <div><svg width="26" height="16"><rect x=".75" y=".75" width="24.5" height="14.5" style="fill:none;stroke:var(--boundary);stroke-width:1.25;stroke-dasharray:4 3"/></svg>System boundary</div>
+  </section>
+
+  <!-- person -->
+  <div class="card person" style="left:250px; top:104px; width:300px; height:116px;">
+    <svg class="glyph" width="20" height="22" viewBox="0 0 20 22" aria-hidden="true">
+      <circle cx="10" cy="6" r="5" style="fill:none;stroke:var(--person-ink);stroke-width:1.5"/>
+      <path d="M1 21 C1 15 5 12.5 10 12.5 S19 15 19 21" style="fill:none;stroke:var(--person-ink);stroke-width:1.5"/>
+    </svg>
+    <h3>User</h3>
+    <div class="tech">Person</div>
+    <p>Uploads outfit photos and shops for similar items</p>
+  </div>
+
+  <!-- boundary label -->
+  <div class="boundary-label"><strong>AppealFinder</strong><span>Software system</span></div>
+
+  <!-- containers -->
+  <div class="card container" style="left:250px; top:300px; width:300px; height:116px;">
+    <h3>Web App</h3>
+    <div class="tech">React 19 · React Router · axios</div>
+    <p>Landing page, upload flow, detection results and history</p>
+  </div>
+
+  <div class="card container" style="left:180px; top:506px; width:440px; height:160px;">
+    <h3>Backend API</h3>
+    <div class="tech">Java 21 · Spring Boot 4.1</div>
+    <p>JWT auth, image uploads, detection orchestration and similar&#8209;item search</p>
+  </div>
+
+  <div class="card db" style="left:60px; top:766px; width:200px; height:132px;">
+    <h3>Image Storage</h3>
+    <div class="tech">AWS S3</div>
+    <p>Original, annotated and cropped images</p>
+  </div>
+
+  <div class="card db" style="left:300px; top:766px; width:200px; height:132px;">
+    <h3>Database</h3>
+    <div class="tech">MongoDB</div>
+    <p>Users and detection history</p>
+  </div>
+
+  <div class="card container" style="left:540px; top:766px; width:200px; height:132px;">
+    <h3>Detection Script</h3>
+    <div class="tech">Python 3.11 · YOLOv8</div>
+    <p>Detects 10 clothing classes, annotates and crops each item</p>
+  </div>
+
+  <!-- external systems -->
+  <div class="card ext" style="left:848px; top:498px; width:190px; height:96px;">
+    <h3>SerpAPI</h3>
+    <p>Google Lens reverse image search</p>
+  </div>
+
+  <div class="card ext" style="left:848px; top:766px; width:190px; height:96px;">
+    <h3>Google Custom Search</h3>
+    <p>Fallback product search</p>
+  </div>
+
+  <!-- relationship labels -->
+  <div class="rel" style="left:412px; top:229px;"><b>Uses</b><span>HTTPS</span></div>
+  <div class="rel" style="left:412px; top:444px;"><b>Calls the API</b><span>JSON/HTTPS · JWT</span></div>
+  <div class="rel" style="left:132px; top:444px;"><b>Loads images</b><span>HTTPS</span></div>
+  <div class="rel" style="left:232px; top:698px;"><b>Uploads images</b><span>AWS SDK</span></div>
+  <div class="rel" style="left:412px; top:698px;"><b>Reads / writes</b><span>MongoDB driver</span></div>
+  <div class="rel" style="left:592px; top:698px;"><b>Runs as subprocess</b><span>CLI · JSON on stdout</span></div>
+  <div class="rel" style="left:634px; top:508px;"><b>Finds similar items</b><span>HTTPS</span></div>
+  <div class="rel" style="left:634px; top:634px;"><b>Falls back to</b><span>HTTPS</span></div>
+
+</div>
+</body>
+</html>
