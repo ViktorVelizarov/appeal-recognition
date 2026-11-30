@@ -1,5 +1,7 @@
 # AppealFinder
 
+React 19, React Router, axios, Java 21, Spring Boot 4.1, Spring Security, JWT, Maven, Python 3.11, YOLOv8 (Ultralytics), PyTorch, OpenCV, MongoDB, AWS S3, SerpAPI, Google Custom Search API, Docker
+
 A web application that uses YOLO object detection to identify clothing items in photos, then finds similar items you can shop for. Images are stored in AWS S3, and detection history is kept in MongoDB.
 
 <img width="1912" height="905" alt="image" src="https://github.com/user-attachments/assets/cae2414e-4903-4b35-be76-da700f12713e" />
