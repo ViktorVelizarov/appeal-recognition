@@ -14,9 +14,34 @@ A web application that uses YOLO object detection to identify clothing items in 
 
 ## Architecture
 
-- `frontend/` — React 19 (Create React App) + React Router + axios, styled with plain CSS
-- `backend/` — Java 21 + Spring Boot 4.1 (Maven, includes the wrapper so no local Maven install is required)
-- `python/` — the YOLOv8 detection script, trained model, and its own virtual environment; invoked by the backend as a subprocess
+```mermaid
+C4Container
+    title AppealFinder - Container diagram
+
+    Person(user, "User", "Uploads outfit photos and shops for similar items")
+
+    System_Boundary(appealfinder, "AppealFinder") {
+        Container(web, "Web App", "React 19, React Router, axios", "Landing page, upload, detection results and history")
+        Container(api, "Backend API", "Java 21, Spring Boot 4.1", "JWT auth, uploads, detection orchestration, similar-item search")
+        Container(detector, "Detection Script", "Python 3.11, YOLOv8", "Detects 10 clothing classes, annotates and crops items")
+        ContainerDb(db, "Database", "MongoDB", "Users and detection history")
+        ContainerDb(storage, "Image Storage", "AWS S3", "Original, annotated and cropped images")
+    }
+
+    System_Ext(serpapi, "SerpAPI", "Google Lens reverse image search")
+    System_Ext(google, "Google Custom Search", "Fallback product search")
+
+    Rel(user, web, "Uses", "HTTPS")
+    Rel(web, api, "Calls", "JSON/HTTPS, JWT")
+    Rel(web, storage, "Loads images", "HTTPS")
+    Rel(api, detector, "Runs as subprocess", "CLI, JSON on stdout")
+    Rel(api, db, "Reads/writes", "MongoDB driver")
+    Rel(api, storage, "Uploads images", "AWS SDK")
+    Rel(api, serpapi, "Finds similar items", "HTTPS")
+    Rel(api, google, "Falls back to", "HTTPS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
 
 ## Prerequisites
 
