@@ -1,4 +1,4 @@
-# AppealFinder
+# StyleStealer
 
 [ Python | Ultralytics YOLOv8 | Java  | MongoDB | AWS S3 | React | SerpAPI | Google Search API | Docker]
 
